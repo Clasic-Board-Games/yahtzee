@@ -144,7 +144,7 @@ body.playing header { display: none; }
 .pinfo small { font-size: 10.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #trayWrap { grid-area: tray; display: flex; flex-direction: column; gap: 6px; padding: 0 10px; }
 #tray { height: clamp(220px, 34vh, 330px); border-radius: 20px; background: var(--night); padding: 7px; box-shadow: 0 10px 24px rgba(20, 22, 27, .25); }
-.felt { position: relative; height: 100%; border-radius: 15px; overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #3b36a0 0%, #24206b 55%, #16134a 100%); perspective: 760px; perspective-origin: 50% 8%; }
+.felt { position: relative; height: 100%; border-radius: 15px; overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #3b36a0 0%, #24206b 55%, #16134a 100%); perspective: 1300px; perspective-origin: 50% 38%; container-type: size; }
 .rail { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 22%; border-radius: 12px; border: 1.5px dashed rgba(255, 210, 63, .35); }
 .raillbl { position: absolute; right: 16px; bottom: calc(22% + 13px); font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: rgba(255, 210, 63, .7); }
 .turnname { position: absolute; left: 12px; top: 9px; font-size: 13px; font-weight: 700; color: #e7e5ff; }
@@ -154,25 +154,58 @@ body.playing header { display: none; }
 .pips span { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
 .pips span.on { background: var(--volt); box-shadow: 0 0 8px rgba(255, 210, 63, .8); }
 .joker { position: absolute; left: 12px; top: 32px; font-size: 10px; font-weight: 800; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px; background: var(--volt); color: var(--night); }
-#dice { position: absolute; inset: 0; transform-style: preserve-3d; --ds: clamp(40px, 12vw, 62px); }
-.die { position: absolute; width: var(--ds); height: var(--ds); margin: calc(var(--ds) / -2) 0 0 calc(var(--ds) / -2); padding: 0; min-height: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: left .95s cubic-bezier(.2, .8, .25, 1), top .95s cubic-bezier(.2, .8, .25, 1); }
+/* Dice size follows the tray itself, so five dice always fit side by side on a phone and get big on a computer. */
+#dice { position: absolute; inset: 0; transform-style: preserve-3d; --ds: clamp(34px, min(15.5cqw, 21cqh), 112px); }
+.die { position: absolute; width: var(--ds); height: var(--ds); margin: calc(var(--ds) / -2) 0 0 calc(var(--ds) / -2); padding: 0; min-height: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: left .7s cubic-bezier(.2, .8, .25, 1), top .7s cubic-bezier(.2, .8, .25, 1), opacity .2s, scale .3s; }
 .die:disabled { opacity: 1; cursor: default; }
 .die .dbounce, .die .dcam, .die .dcube { position: absolute; inset: 0; transform-style: preserve-3d; }
-.die .dcam { transition: transform .95s ease-out; }
-.die .dcube { transition: transform .95s cubic-bezier(.15, .75, .25, 1); }
-.die.ra .dbounce { animation: pbA 1s ease-out; }
-.die.rb .dbounce { animation: pbB 1s ease-out; }
-.dface { position: absolute; inset: 0; border-radius: 18%; background: #fbf8f1; box-shadow: inset 0 0 0 1px rgba(20, 22, 27, .08), inset -3px -3px 8px rgba(29, 27, 79, .16); backface-visibility: hidden; }
-.dface i { position: absolute; width: 19%; height: 19%; margin: -9.5% 0 0 -9.5%; border-radius: 50%; background: #1d1b4f; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); }
-.dface i.red { background: #e8361f; }
-body.bigpips .dface i { width: 23%; height: 23%; margin: -11.5% 0 0 -11.5%; }
-.dshadow { position: absolute; left: 8%; right: -6%; bottom: -28%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.die .dcam { transition: transform .9s ease-out; }
+.die .dcube { transition: transform .9s cubic-bezier(.15, .75, .25, 1); }
+/* Cup sequence: slide into the cup, vanish while it shakes, pop out of the mouth, roll to a stop. */
+.die.gather { transition: left .3s ease-in, top .3s ease-in, scale .3s ease-in, opacity .3s ease-in; scale: .55; z-index: 3; }
+.die.incup { opacity: 0; }
+.die.spill { transition: none; scale: .6; opacity: 1; }
+.die.rolling { transition: left .9s cubic-bezier(.18, .7, .3, 1) var(--delay, 0ms), top .9s cubic-bezier(.18, .7, .3, 1) var(--delay, 0ms), scale .35s ease-out var(--delay, 0ms); }
+.die.rolling .dcube { transition-delay: var(--delay, 0ms); }
+.die.rolling.ra .dbounce { animation: hopA .9s ease-out var(--delay, 0ms) both; }
+.die.rolling.rb .dbounce { animation: hopB .9s ease-out var(--delay, 0ms) both; }
+.dface { position: absolute; inset: 0; border-radius: 16%; background: #fffdf8; box-shadow: inset 0 0 0 1.5px rgba(20, 22, 27, .12), inset -3px -4px 8px rgba(29, 27, 79, .14); backface-visibility: hidden; }
+.dface i { position: absolute; width: 21%; height: 21%; margin: -10.5% 0 0 -10.5%; border-radius: 50%; background: #15133d; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); }
+.dface i.red { background: #e3301a; }
+body.bigpips .dface i { width: 25%; height: 25%; margin: -12.5% 0 0 -12.5%; }
+.dshadow { position: absolute; left: 4%; right: -10%; bottom: -16%; height: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0)); transition: opacity .2s; }
+.die.gather .dshadow, .die.spill .dshadow { opacity: 0; }
 .die.held .dshadow { background: radial-gradient(closest-side, rgba(255, 210, 63, .95), rgba(255, 210, 63, 0)); }
-.dheld { display: none; position: absolute; left: 50%; top: -42%; transform: translateX(-50%) translateZ(60px); font-size: 9px; font-weight: 800; letter-spacing: 1px; color: var(--night); background: var(--volt); border-radius: 999px; padding: 1px 6px; }
+.dheld { display: none; position: absolute; left: 50%; top: -34%; transform: translateX(-50%) translateZ(60px); font-size: 9px; font-weight: 800; letter-spacing: 1px; color: var(--night); background: var(--volt); border-radius: 999px; padding: 1px 6px; }
 .die.held .dheld { display: block; }
+/* The number each die shows, written under it once it has landed. */
+.dval { position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%) translateZ(40px); min-width: 22px; padding: 1px 6px; border-radius: 999px; font: 14px/19px var(--disp); color: var(--night); background: var(--cream); box-shadow: 0 2px 6px rgba(0, 0, 0, .35); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.die.landed:not(.held) .dval { opacity: 1; }
 .die:focus-visible { outline: 3px solid var(--volt); outline-offset: 6px; border-radius: 12px; }
-@keyframes pbA { 0% { transform: translateY(-70px) scale(1.15); } 35% { transform: translateY(0) scale(1); } 55% { transform: translateY(-16px); } 75% { transform: translateY(0); } 88% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
-@keyframes pbB { 0% { transform: translateY(-70px) scale(1.15); } 35% { transform: translateY(0) scale(1); } 55% { transform: translateY(-16px); } 75% { transform: translateY(0); } 88% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+@keyframes hopA { 0% { transform: translateY(-14px); } 30% { transform: translateY(0); } 50% { transform: translateY(-14px); } 70% { transform: translateY(0); } 85% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+@keyframes hopB { 0% { transform: translateY(-8px); } 25% { transform: translateY(0); } 45% { transform: translateY(-18px); } 68% { transform: translateY(0); } 84% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+
+/* The dice cup: a real 3D cylinder of shaded panels, seen a little from above so you can look inside. */
+.cup { --cr: calc(var(--ds) * .62); --ch: calc(var(--ds) * 1.45); position: absolute; width: calc(var(--cr) * 2); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cr) * -1); transform-style: preserve-3d; opacity: 0; scale: .7; translate: -40px 0; transition: opacity .25s, scale .3s, translate .3s; pointer-events: none; z-index: 4; }
+.cup.out { opacity: 1; scale: 1; translate: 0 0; }
+.cupshadow { position: absolute; left: -10%; right: -20%; bottom: -14%; height: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0)); transition: translate .18s, scale .18s; }
+.cuptilt, .cupview { position: absolute; inset: 0; transform-style: preserve-3d; }
+.cuptilt { transform-origin: 70% 85%; transition: transform .18s ease-in; }
+.cupview { transform: rotateX(-20deg); }
+.cup.shake .cuptilt { animation: cupShake .62s ease-in-out; }
+.cup.tip .cuptilt { transform: translate(18%, -8%) rotateZ(108deg); }
+.cup.tip .cupshadow { translate: 30% 0; scale: 1.3 .8; }
+.cpan { position: absolute; top: 0; left: 50%; width: calc(var(--cr) * .33); height: 100%; margin-left: calc(var(--cr) * -.165); transform-style: preserve-3d; }
+.cpo, .cpi { position: absolute; inset: 0; backface-visibility: hidden; }
+.cpo { background: linear-gradient(180deg, #ffd23f 0 9%, #c99a12 9% 11%, hsl(254 62% var(--l)) 11% 86%, hsl(254 55% calc(var(--l) - 14%)) 86%); }
+.cpi { transform: rotateY(180deg); background: linear-gradient(180deg, #e6b92c 0 6%, hsl(250 45% var(--l)) 6%); }
+.cupbase { position: absolute; left: 0; width: calc(var(--cr) * 2); height: calc(var(--cr) * 2); top: calc(var(--ch) - var(--cr)); border-radius: 50%; background: radial-gradient(circle at 50% 45%, #2a2370, #120e3a); transform: rotateX(90deg); }
+@keyframes cupShake {
+  0% { transform: rotateZ(0) translateY(0); } 12% { transform: rotateZ(-14deg) translate(-6%, -10%); } 25% { transform: rotateZ(12deg) translate(6%, -16%); }
+  38% { transform: rotateZ(-12deg) translate(-6%, -8%); } 50% { transform: rotateZ(14deg) translate(6%, -18%); } 63% { transform: rotateZ(-10deg) translate(-4%, -10%); }
+  76% { transform: rotateZ(12deg) translate(5%, -16%); } 88% { transform: rotateZ(-6deg) translate(-2%, -6%); } 100% { transform: rotateZ(0) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .cup { display: none; } }
 #flash { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 #flash.go::before { content: ''; position: absolute; inset: 0; background: #fff; animation: flick .5s linear 1 both; }
 #flash b { position: relative; font-family: var(--disp); font-weight: 400; font-size: clamp(34px, 9vw, 72px); color: var(--volt); text-shadow: 0 4px 0 #4a2fd1, 0 0 24px rgba(255, 210, 63, .8); }
@@ -243,7 +276,6 @@ body.talk #talk { display: flex; position: fixed; top: 0; right: 0; bottom: 0; w
   #game { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'players card' 'tray card'; }
   #tray { height: calc(100vh - 190px); min-height: 150px; }
   #card { margin: 8px 10px 8px 0; }
-  #dice { --ds: clamp(36px, 8vh, 54px); }
 }
 /* Computer and big tablet: scorecard left, tray centre, players, log and chat right. */
 @media (min-width: 1000px) and (min-height: 600px) {
@@ -254,7 +286,6 @@ body.talk #talk { display: flex; position: fixed; top: 0; right: 0; bottom: 0; w
   #trayWrap { padding: 16px 0 0; min-height: 0; }
   #tray { flex: 1; height: auto; border-radius: 26px; padding: 10px; }
   .felt { border-radius: 19px; perspective: 1100px; }
-  #dice { --ds: clamp(60px, 6vw, 84px); }
   button.roll { flex: 1; max-width: 440px; min-height: 64px; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #rollRow { flex-direction: row; align-items: center; gap: 16px; }
   .hint { text-align: left; font-size: 14px; }

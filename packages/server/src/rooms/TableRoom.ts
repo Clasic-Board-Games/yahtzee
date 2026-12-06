@@ -279,8 +279,8 @@ export class TableRoom extends Room {
         // No turn timers: a person takes as long as they like. Bots and autopilot seats move on their own.
         if (i >= 0) {
           const seat = this.seats[i];
-          // Give people time to watch the dice land before the bot moves again.
-          const wait = config.botDelayMs ? (seat.bot ? config.botDelayMs * (1 + Math.random()) : config.botDelayMs / 2) + (g.rolls > 0 ? 600 : 0) : 0;
+          // Give people time to watch the cup shake and the dice land before the bot moves again.
+          const wait = config.botDelayMs ? (seat.bot ? config.botDelayMs * (1 + Math.random()) : config.botDelayMs / 2) + (g.rolls > 0 ? 1700 : 0) : 0;
           this.turnTimer = this.clock.setTimeout(() => this.botMove(), wait);
         } else if (g.rules.clock > 0) {
           // Blitz: when a person's clock runs out, their best box is scored for them.
