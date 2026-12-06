@@ -139,21 +139,16 @@ function renderPlayers(v: GameView) {
 function renderTray(v: GameView) {
   const held = localHeld ?? v.held;
   const can = myTurn() && v.rolls > 0 && v.rolls < 3;
-  const fresh = tray!.update(v.dice, held, v.rollId, v.rolled, can);
+  tray!.update(v.dice, held, v.rollId, v.rolled, can);
   const name = v.players[v.cur]?.name ?? '';
   $('#turnName').textContent = v.phase.k === 'over' ? 'Game over' : v.cur === you() ? 'Your turn' : `${name}'s turn`;
   put('#rollPips', [0, 1, 2].map(i => `<span class="${i < 3 - v.rolls ? 'on' : ''}"></span>`).join(''));
   const opts = v.curOptions;
   const joker = v.rolls > 0 && isStorm(v.dice) && v.players[v.cur].cols.some(c => c.storm !== null) && v.rules.joker;
   $('#joker').hidden = !joker;
-  if (fresh && isStorm(v.dice)) {
-    const f = $('#flash');
-    f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-    clearTimeout(flashT); flashT = window.setTimeout(() => (f.hidden = true), 1900);
-  }
   const b = $<HTMLButtonElement>('#rollBtn');
   const me = myTurn();
-  b.disabled = !me || v.rolls >= 3 || (v.rolls > 0 && held.every(Boolean));
+  b.disabled = !me || tray!.rolling || v.rolls >= 3 || (v.rolls > 0 && held.every(Boolean));
   b.textContent = v.phase.k === 'over' ? 'Game over' : !me ? `${name} is rolling` : v.rolls === 0 ? 'Roll the dice' : v.rolls < 3 ? `Roll again (${3 - v.rolls} left)` : 'Pick a box';
   $('#hint').textContent = v.phase.k === 'over' ? '' : !me ? (T!.spectator ? 'You are watching this table.' : 'Wait for your turn. Their scores show on the Whole table tab.')
     : v.rolls === 0 ? 'Up to 3 rolls. Tap dice to hold them between rolls.' : v.rolls < 3 ? 'Tap dice to hold, roll again, or score a box now.' : 'No rolls left. Pick a box on your card.';
@@ -286,16 +281,25 @@ function act(a: object) { room?.send('act', a); }
 export function initTable() {
   bridge.onChange(() => { if (T && T.status === 'waiting') renderWaiting(); });
   tray = new Tray($('#dice'));
+  // The storm flash waits until the dice are out of the cup and you can see all five match.
+  tray.onLanded = values => {
+    if (isStorm(values)) {
+      const f = $('#flash');
+      f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+      clearTimeout(flashT); flashT = window.setTimeout(() => (f.hidden = true), 1900);
+    }
+    render();
+  };
   tray.onTap = i => {
     const v = V();
-    if (!v || !myTurn() || v.rolls === 0 || v.rolls >= 3) return;
+    if (!v || tray!.rolling || !myTurn() || v.rolls === 0 || v.rolls >= 3) return;
     const held = (localHeld ?? v.held).slice();
     held[i] = !held[i];
     localHeld = held;
     act({ t: 'hold', i, on: held[i] });
     render();
   };
-  $('#rollBtn').addEventListener('click', () => act({ t: 'roll' }));
+  $('#rollBtn').addEventListener('click', () => { if (!tray!.rolling) act({ t: 'roll' }); });
   $('#cardBody').addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cat]');
     if (!b || !myTurn() || !b.classList.contains('avail')) return;
@@ -322,7 +326,7 @@ export function initTable() {
   $('#wSeats').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-rm]'); if (b) room?.send('removeSeat', { seat: +b.dataset.rm! }); });
   document.addEventListener('keydown', e => {
     if (!$('#play').classList.contains('on') || !myTurn() || (e.target as HTMLElement).closest('input,textarea')) return;
-    if (e.key === ' ' || e.key === 'r') { e.preventDefault(); act({ t: 'roll' }); }
+    if (e.key === ' ' || e.key === 'r') { e.preventDefault(); if (!tray!.rolling) act({ t: 'roll' }); }
     else if (/^[1-5]$/.test(e.key)) tray!.onTap(+e.key - 1);
   });
   voice.onChange(renderMic);
