@@ -5,6 +5,7 @@ import { forget, net, remember, type ChatLine, type TableInfo } from './net.js';
 import { seatColors } from './state.js';
 import { $, $$, ask, closeModal, esc, initials, toast } from './ui.js';
 import { voice } from './voice.js';
+import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
 
 let room: Room | null = null;
@@ -78,22 +79,21 @@ function renderEmpty() {
 
 /* ------------------------------------------------------------------ voice */
 
+/** The table's voice key while this player is seated at a game in progress. */
+const voiceSeat = () => (T && !T.spectator && T.you !== null && T.status === 'playing' ? `table:${T.roomId}` : null);
+let dock: AvDock | null = null;
+
 async function syncVoice() {
   if (!T || T.spectator || T.you === null) { if (voice.key.startsWith('table:')) await voice.leave(); renderMic(); return; }
   const key = `table:${T.roomId}`;
   if (T.status === 'playing' && voice.key !== key && voiceTried !== key) {
     voiceTried = key;
-    try { await voice.join(key, { mic: false }); } catch { /* voice is optional */ }
+    await dock?.connect(false); // the MIC and CAM buttons try again
   }
   renderMic();
 }
 
-function renderMic() {
-  const b = $<HTMLButtonElement>('#micBtn');
-  b.hidden = !T || !!T.spectator || !voice.room;
-  b.textContent = voice.micOn ? 'Mic on' : 'Mic off';
-  b.classList.toggle('on', voice.micOn);
-}
+function renderMic() { dock?.render(); }
 
 /* ------------------------------------------------------------------ render */
 
@@ -279,6 +279,12 @@ function showResult(update = false) {
 function act(a: object) { room?.send('act', a); }
 
 export function initTable() {
+  dock = new AvDock({
+    game: 'yahtzee', strip: true, toast,
+    seat: voiceSeat,
+    join: async () => { const k = voiceSeat(); if (k) await voice.join(k, { mic: false, cam: true }); },
+    corner: 'bl', landCorner: 'tr', foldOnPhone: true, offset: { x: 0, y: 0, lx: 150, ly: 0 },
+  });
   bridge.onChange(() => { if (T && T.status === 'waiting') renderWaiting(); });
   tray = new Tray($('#dice'));
   // The storm flash waits until the dice are out of the cup and you can see all five match.
@@ -308,7 +314,6 @@ export function initTable() {
   $('#cardTabs').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) { tab = b.dataset.tab as 'me' | 'table'; render(); } });
   $('#chatBtn').addEventListener('click', () => document.body.classList.toggle('talk'));
   $('#talkClose').addEventListener('click', () => document.body.classList.remove('talk'));
-  $('#micBtn').addEventListener('click', () => void voice.setMic(!voice.micOn).then(renderMic));
   $('#gsay').addEventListener('submit', e => { e.preventDefault(); const i = $<HTMLInputElement>('#gmsg'); if (i.value.trim()) room?.send('chat', { text: i.value }); i.value = ''; });
   $('#gemo').addEventListener('click', e => { const b = e.target as HTMLElement; if (b.tagName === 'BUTTON') room?.send('chat', { text: b.textContent }); });
   $('#talkTabs').addEventListener('click', e => {
