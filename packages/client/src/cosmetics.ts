@@ -168,3 +168,21 @@ export function luma(hex: string): number {
 }
 /** A theme's table colour made dark enough for the light text games put on their felt. */
 export const feltOf = (t: Theme) => (luma(t.table) > 0.5 ? shade(t.table, -0.55) : luma(t.table) > 0.35 ? shade(t.table, -0.3) : t.table);
+
+let themeHost: string | undefined;
+let themeCss: ((t: Theme, felt: string) => string) | null = null;
+function paintTheme() {
+  const t = theme(themeHost);
+  styleTag('tableTheme', t && themeCss ? themeCss(t, feltOf(t)) : null);
+}
+listeners.add(paintTheme);
+/**
+ * The host's table theme: call on every render with the host's id (or null when not at a table) and the CSS
+ * for this game's table. felt is the table colour, darkened if the game writes light text on it.
+ */
+export function tableTheme(hostId: string | number | null | undefined, css: (t: Theme, felt: string) => string) {
+  themeHost = hostId == null ? undefined : String(hostId);
+  themeCss = css;
+  wantLooks([themeHost]);
+  paintTheme();
+}
