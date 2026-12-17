@@ -7,6 +7,7 @@ import { $, $$, ask, closeModal, esc, initials, toast } from './ui.js';
 import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
+import { DICE, dice, feltOf, gameLook, onLooksChange, shade, styleTag, theme, wantLooks } from './cosmetics.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -136,7 +137,26 @@ function renderPlayers(v: GameView) {
   }).join(''));
 }
 
+// Looks from the launcher Locker: the roller's cup and dice, and the host's table theme on the felt.
+function applyLooks(v: GameView | null) {
+  if (!T) return;
+  const host = T.seats.find(s => s.host && !s.bot)?.id;
+  const roller = v ? T.seats[v.cur] : undefined;
+  const rid = roller && !roller.bot ? roller.id : undefined;
+  wantLooks([host, ...T.seats.filter(s => !s.bot).map(s => s.id)]);
+  const cup = gameLook(rid)?.a as string[] | undefined;
+  const d = dice(rid) ?? (cup?.[2] && DICE[cup[2]] ? { face: DICE[cup[2]][0], pip: DICE[cup[2]][1], edge: DICE[cup[2]][2] } : null);
+  let css = '';
+  if (d) css += `.dface { background: ${d.face}; box-shadow: inset 0 0 0 1.5px ${d.edge}, inset -3px -4px 8px ${shade(d.edge, -0.2)}55; } .dface i:not(.red) { background: ${d.pip}; }\n`;
+  if (cup) css += `.cpo { background: linear-gradient(180deg, ${cup[1]} 0 9%, ${shade(cup[1], -0.3)} 9% 11%, color-mix(in srgb, ${cup[0]} 70%, hsl(0 0% var(--l))) 11% 86%, ${shade(cup[0], -0.35)} 86%); } .cpi { background: linear-gradient(180deg, ${shade(cup[1], -0.15)} 0 6%, ${shade(cup[0], -0.45)} 6%); } .cupbase { background: radial-gradient(circle at 50% 45%, ${shade(cup[0], -0.3)}, ${shade(cup[0], -0.6)}); }\n`;
+  const t = theme(host);
+  if (t) { const f = feltOf(t); css += `.felt { background: radial-gradient(120% 90% at 50% 30%, ${shade(f, 0.15)} 0%, ${f} 55%, ${shade(f, -0.35)} 100%); box-shadow: inset 0 0 0 5px ${t.rim}; }\n`; }
+  styleTag('pipLooks', css || null);
+}
+onLooksChange(() => applyLooks(V()));
+
 function renderTray(v: GameView) {
+  applyLooks(v);
   const held = localHeld ?? v.held;
   const can = myTurn() && v.rolls > 0 && v.rolls < 3;
   tray!.update(v.dice, held, v.rollId, v.rolled, can);
