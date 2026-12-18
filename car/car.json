@@ -1,0 +1,11 @@
+{
+  "id": "pipstorm",
+  "name": "Pipstorm",
+  "blurb": "Roll five dice three times and fill your scorecard. Five of a kind is a PIPSTORM!",
+  "color": "#a78bff",
+  "icon": "icon.svg",
+  "minPlayers": 1,
+  "maxPlayers": 6,
+  "bots": true,
+  "minutes": 20
+}
