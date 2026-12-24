@@ -7,6 +7,7 @@ import { $, $$, ask, closeModal, esc, initials, toast } from './ui.js';
 import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
+import { turnAlerts } from './launcher-turn.js';
 import { DICE, dice, feltOf, gameLook, onLooksChange, shade, styleTag, theme, wantLooks } from './cosmetics.js';
 
 let room: Room | null = null;
@@ -57,6 +58,7 @@ export async function enter(r: Room) {
 }
 
 export async function leave(goLobby = true) {
+  turnAlerts.report(null);
   const r = room;
   room = null; T = null; forget(); bridge.setTable(null);
   await voice.leave();
@@ -73,6 +75,7 @@ export async function tryResume() {
 }
 
 function renderEmpty() {
+  turnAlerts.report(null);
   $('#empty').hidden = false; $('#waiting').hidden = true; $('#game').classList.add('idle');
   document.body.classList.remove('talk');
   clearInterval(clockT);
@@ -162,6 +165,7 @@ function renderTray(v: GameView) {
   tray!.update(v.dice, held, v.rollId, v.rolled, can);
   const name = v.players[v.cur]?.name ?? '';
   $('#turnName').textContent = v.phase.k === 'over' ? 'Game over' : v.cur === you() ? 'Your turn' : `${name}'s turn`;
+  turnAlerts.report(T?.status === 'playing' && v.phase.k === 'turn' && name ? { key: `${v.round}:${v.cur}`, isMe: myTurn(), name } : null);
   put('#rollPips', [0, 1, 2].map(i => `<span class="${i < 3 - v.rolls ? 'on' : ''}"></span>`).join(''));
   const opts = v.curOptions;
   const joker = v.rolls > 0 && isStorm(v.dice) && v.players[v.cur].cols.some(c => c.storm !== null) && v.rules.joker;
