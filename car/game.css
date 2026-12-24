@@ -1,0 +1,24 @@
+.k-side.wide { width: 34rem; }
+.round { color: var(--ink2); font-size: 1.2rem; font-family: Fredoka, sans-serif; }
+.tray { display: flex; gap: 1.2rem; padding: 1.6rem 2rem; border-radius: 2rem; background: #2b2370; box-shadow: inset 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4); }
+.die { position: relative; width: 7.4rem; height: 7.4rem; border-radius: 1.4rem; background: #fff; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 1rem; gap: 0.2rem; box-shadow: 0 0.4rem 0 #c9c3e8; }
+.die i { width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--bg); place-self: center; }
+.die.held { background: #ffd23f; box-shadow: 0 0 0 0.35rem #fff, 0 0.4rem 0 #b8901a; transform: translateY(-0.4rem); }
+.die:disabled { opacity: 1; }
+.die .keep { position: absolute; bottom: -1.9rem; left: 0; right: 0; text-align: center; font-family: Fredoka, sans-serif; font-size: 1rem; color: var(--sun); }
+.die.shake { animation: shake 0.09s linear infinite; }
+@keyframes shake { 50% { transform: rotate(8deg) translateY(-0.3rem); } }
+.k-stage .k-msg { margin-top: 1.4rem; text-align: center; }
+.roll { min-width: 22rem; }
+.card { width: 100%; border-collapse: separate; border-spacing: 0 0.12rem; font-size: 1.05rem; }
+.card th { text-align: left; font-weight: 800; color: var(--ink2); padding: 0 0.6rem; white-space: nowrap; }
+.card th small { font-size: 0.8rem; }
+.card .head th { text-align: center; font-family: Fredoka, sans-serif; font-size: 1.1rem; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
+.card td { text-align: center; background: var(--card); height: 2.35rem; min-width: 4.2rem; font-family: Fredoka, sans-serif; font-size: 1.2rem; }
+.card td.new { color: var(--sun); }
+.card tr.last-up td { border-bottom: 0.15rem solid var(--line); }
+.card tr.sum td, .card tr.total td { background: var(--card2); }
+.card tr.total td { color: var(--sun); font-size: 1.4rem; }
+.pick { width: 100%; height: 100%; background: var(--mint); color: var(--bg); font-family: Fredoka, sans-serif; font-size: 1.25rem; border-radius: 0.4rem; }
+.pick.zero { background: var(--line); color: var(--ink2); }
+.pick.hint { background: var(--sun); box-shadow: 0 0 0 0.2rem #fff; }
